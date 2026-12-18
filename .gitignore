@@ -4,3 +4,5 @@ students.db-wal
 students.db-shm
 students.csv
 .env
+.env.*
+.vercel/

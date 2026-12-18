@@ -1,36 +1,52 @@
-# Student Registration Portal
+# Board Admission Portal
 
-React front end (`public/index.html`) + Node.js/Express API + SQLite database.
+Admission form (Bangladesh Technical Education Board style) with review, save, print and
+student copy. Express API + Postgres. Runs on Vercel or on your own computer.
 
-## Run
+- `public/index.html`: the form (served by Vercel's CDN)
+- `server.js`: the API (runs as a Vercel Function; exports the Express app)
+- Data: Postgres (Neon). Photos and documents are stored in the database too, so they stay private.
+
+## Deploy on Vercel
+
+1. Push this repo to GitHub, then in Vercel choose **Add New > Project** and import it.
+   No build settings are needed.
+2. In the project, open **Storage > Create Database > Neon (Postgres)**, pick a region near
+   your users, and connect it to this project. Vercel adds `DATABASE_URL` for you.
+3. Open **Settings > Environment Variables** and add `ADMIN_TOKEN` with a long random secret
+   (use at least 32 characters). Tick Production, Preview and Development.
+4. **Redeploy** (Deployments > the latest one > Redeploy) so the variables take effect.
+5. Open your `*.vercel.app` address and submit a test form. The tables are created automatically.
+
+## Run on your computer
 
     npm install
-    ADMIN_TOKEN=choose-a-long-secret npm start
 
-Open http://localhost:3000. Requires Node 18+.
+Create a `.env` file (never commit it):
 
-## How it works
+    DATABASE_URL=postgres://user:password@host/dbname
+    ADMIN_TOKEN=choose-a-long-secret
 
-1. The student fills the form (draft is kept in the browser).
-2. "Review answers" validates, then "Save and continue" POSTs to `/api/students`.
-3. The server validates again, stores the row in `students.db` and returns a registration number (REG-2026-00001).
-4. The printable form shows that number. Refreshing the page keeps the printout until "Start a new form".
+Then `npm start` and open http://localhost:3000. To use the same database as Vercel run
+`vercel env pull .env`.
 
-## Viewing the data
+## Viewing the data (admin)
 
-    curl -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:3000/api/students
-    curl -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:3000/api/students.csv -o students.csv
+Replace the address with your Vercel address (or http://localhost:3000).
 
-Or open `students.db` in DB Browser for SQLite.
+    curl -H "Authorization: Bearer $ADMIN_TOKEN" https://YOUR-APP.vercel.app/api/students
+    curl -H "Authorization: Bearer $ADMIN_TOKEN" https://YOUR-APP.vercel.app/api/students.csv -o students.csv
+    curl -H "Authorization: Bearer $ADMIN_TOKEN" https://YOUR-APP.vercel.app/api/students/1/files/photo -o photo.jpg
 
-## Settings (environment variables)
+File kinds are `photo`, `doc1` and `doc2`. You can also browse the tables in the Neon console
+(Vercel > Storage > your database > Open in Neon).
 
-- PORT: default 3000
-- DB_FILE: path of the database file, default ./students.db
-- ADMIN_TOKEN: required for the admin endpoints (they are disabled without it)
+## Notes
 
-## Before going live
-
-- Serve over HTTPS (for example behind Nginx or Caddy) because the form holds personal data.
-- Back up `students.db` regularly and keep it out of public folders.
-- Duplicate emails are rejected. Change the UNIQUE rule in `server.js` if that is not what you want.
+- Requests are limited to 4.5 MB on Vercel. The form shrinks photos and documents to fit.
+- Rate limits are per server instance, so treat them as best-effort. Add a Vercel Firewall
+  rate-limit rule for `/api/students` for a hard limit.
+- The page is public: anyone with the link can submit. Only the admin endpoints need the token.
+- Neon's free plan has 1 GB of storage (about 500 to 1000 applications with attachments).
+  Back up the database regularly and keep `ADMIN_TOKEN` private.
+- Duplicate rule: same English name, date of birth and mobile number.

@@ -1,14 +1,17 @@
 "use strict";
+// Student admission portal: Express + Postgres, runs locally and on Vercel.
+// Vercel runs this file as a serverless function (it exports the app) and serves public/ from its CDN.
 
 const path = require("path");
 const crypto = require("crypto");
 const express = require("express");
 const rateLimit = require("express-rate-limit");
-const { DatabaseSync } = require("node:sqlite");
+const { Pool } = require("pg");
 
 const PORT = Number(process.env.PORT) || 3000;
-const DB_FILE = process.env.DB_FILE || path.join(__dirname, "students.db");
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
+const DATABASE_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+const ON_VERCEL = !!process.env.VERCEL;
 
 // ---------- Form fields (text columns) ----------
 const FIELDS = [
@@ -35,48 +38,72 @@ const FIELDS = [
 ];
 const NAMES = FIELDS.map(f => f[0]);
 
-// ---------- Database ----------
-// Old registrations stay in the "students" table, untouched.
-// New board-form applications go in "applications".
-const db = new DatabaseSync(DB_FILE);
-db.exec("PRAGMA journal_mode = WAL");
+// ---------- Database (Postgres) ----------
+const pool = DATABASE_URL
+  ? new Pool({ connectionString: DATABASE_URL, max: ON_VERCEL ? 2 : 5, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000 })
+  : null;
+if (pool) pool.on("error", err => console.error("Idle database client error:", err.message));
 
-db.exec(`
-CREATE TABLE IF NOT EXISTS applications (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  reference TEXT UNIQUE,
-  dup_key TEXT NOT NULL UNIQUE,
-  declaration_accepted INTEGER NOT NULL,
-  created_at TEXT NOT NULL,
-  photo TEXT, doc1 TEXT, doc2 TEXT,
-  ${NAMES.map(n => `${n} TEXT NOT NULL DEFAULT ''`).join(",\n  ")}
-)`);
+let schemaReady = null;
+function ensureSchema() {
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS applications (
+          id BIGSERIAL PRIMARY KEY,
+          reference TEXT UNIQUE,
+          dup_key TEXT NOT NULL UNIQUE,
+          declaration_accepted BOOLEAN NOT NULL DEFAULT TRUE,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+          ${NAMES.map(n => `${n} TEXT NOT NULL DEFAULT ''`).join(",\n          ")}
+        )`);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS application_files (
+          application_id BIGINT NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+          kind TEXT NOT NULL CHECK (kind IN ('photo','doc1','doc2')),
+          mime TEXT NOT NULL,
+          data BYTEA NOT NULL,
+          PRIMARY KEY (application_id, kind)
+        )`);
+    })().catch(err => { schemaReady = null; throw err; });
+  }
+  return schemaReady;
+}
 
-const insertApp = db.prepare(`
-INSERT INTO applications (dup_key, declaration_accepted, created_at, photo, doc1, doc2, ${NAMES.join(", ")})
-VALUES (@dup_key, 1, @created_at, @photo, @doc1, @doc2, ${NAMES.map(n => "@" + n).join(", ")})`);
-const setReference = db.prepare("UPDATE applications SET reference = ? WHERE id = ?");
+const INSERT_SQL = `INSERT INTO applications (dup_key, ${NAMES.join(", ")})
+  VALUES ($1, ${NAMES.map((_, i) => "$" + (i + 2)).join(", ")}) RETURNING id, created_at`;
 
-function createApplication(row) {
-  const params = { dup_key: row.dup_key, created_at: row.created_at, photo: row.photo, doc1: row.doc1, doc2: row.doc2 };
-  NAMES.forEach(n => { params[n] = row[n]; });
-  db.exec("BEGIN");
+function decodeImage(dataUrl) {
+  const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,(.+)$/.exec(dataUrl);
+  return { mime: m[1], data: Buffer.from(m[2], "base64") };
+}
+
+async function createApplication(row) {
+  const client = await pool.connect();
   try {
-    const info = insertApp.run(params);
-    const id = Number(info.lastInsertRowid);
-    const year = new Date(row.created_at).getUTCFullYear();
-    const reference = `REG-${year}-${String(id).padStart(5, "0")}`;
-    setReference.run(reference, id);
-    db.exec("COMMIT");
-    return reference;
+    await client.query("BEGIN");
+    const ins = await client.query(INSERT_SQL, [row.dup_key, ...NAMES.map(n => row[n])]);
+    const id = ins.rows[0].id;
+    const createdAt = ins.rows[0].created_at;
+    const reference = `REG-${createdAt.getUTCFullYear()}-${String(id).padStart(5, "0")}`;
+    await client.query("UPDATE applications SET reference = $1 WHERE id = $2", [reference, id]);
+    for (const kind of ["photo", "doc1", "doc2"]) {
+      if (!row[kind]) continue;
+      const img = decodeImage(row[kind]);
+      await client.query("INSERT INTO application_files (application_id, kind, mime, data) VALUES ($1,$2,$3,$4)", [id, kind, img.mime, img.data]);
+    }
+    await client.query("COMMIT");
+    return { reference, createdAt: createdAt.toISOString() };
   } catch (err) {
-    db.exec("ROLLBACK");
+    try { await client.query("ROLLBACK"); } catch (e) { /* ignore */ }
     throw err;
+  } finally {
+    client.release();
   }
 }
 
 // ---------- Validation (mirrors the form) ----------
-const MAX_IMAGE_CHARS = 4 * 1024 * 1024; // data-URL length per image
+const MAX_IMAGE_CHARS = 1.3 * 1024 * 1024; // data-URL length per image (Vercel rejects request bodies over 4.5 MB)
 const IMAGE_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 const MOBILE = /^(?:\+?88)?01[3-9]\d{8}$/;
 const NID = /^(\d{10}|\d{13}|\d{17})$/;
@@ -127,7 +154,8 @@ function validate(body) {
 // ---------- App ----------
 const app = express();
 app.disable("x-powered-by");
-app.use(express.json({ limit: "15mb" }));
+app.set("trust proxy", 1); // behind Vercel's proxy, so rate limits see the real visitor address
+app.use(express.json({ limit: "4mb" }));
 
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -136,6 +164,8 @@ app.use((req, res, next) => {
   next();
 });
 
+// Note: on Vercel each server instance keeps its own counters, so these limits are best-effort.
+// Add a rate-limit rule in the Vercel Firewall for /api/students for a hard limit.
 const submitLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false,
   message: { error: "Too many submissions. Please try again later." },
@@ -145,16 +175,21 @@ const adminLimiter = rateLimit({
   message: { error: "Too many requests. Please try again later." },
 });
 
-app.post("/api/students", submitLimiter, (req, res) => {
+// Every /api request needs the database
+app.use("/api", async (req, res, next) => {
+  if (!pool) return res.status(503).json({ error: "DATABASE_URL is not set on the server." });
+  try { await ensureSchema(); next(); }
+  catch (err) { console.error("Database unavailable:", err.message); res.status(503).json({ error: "Database unavailable." }); }
+});
+
+app.post("/api/students", submitLimiter, async (req, res) => {
   const { errors, row } = validate(req.body);
   if (Object.keys(errors).length) return res.status(400).json({ errors });
-
-  row.created_at = new Date().toISOString();
   try {
-    const reference = createApplication(row);
-    return res.status(201).json({ reference, createdAt: row.created_at });
+    const out = await createApplication(row);
+    return res.status(201).json(out);
   } catch (err) {
-    if (err && /constraint|UNIQUE/i.test(String(err.code) + " " + String(err.message))) {
+    if (err && err.code === "23505") {
       return res.status(409).json({ errors: { name_en: "This application was already submitted (same name, birth date and mobile)." } });
     }
     console.error("Save failed:", err);
@@ -175,27 +210,44 @@ function requireAdmin(req, res, next) {
 const LIST_COLS = [["id", "ID"], ["reference", "Registration no."], ["created_at", "Submitted"], ...FIELDS];
 const LIST_SQL = LIST_COLS.map(c => c[0]).join(", ");
 
-app.get("/api/students", adminLimiter, requireAdmin, (req, res) => {
-  res.json(db.prepare(`SELECT ${LIST_SQL} FROM applications ORDER BY id`).all());
+app.get("/api/students", adminLimiter, requireAdmin, async (req, res, next) => {
+  try { res.json((await pool.query(`SELECT ${LIST_SQL} FROM applications ORDER BY id`)).rows); }
+  catch (err) { next(err); }
 });
 
 function csvCell(value) {
   if (value === null || value === undefined) return '""';
-  let s = String(value);
+  let s = value instanceof Date ? value.toISOString() : String(value);
   if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // stop spreadsheet formula injection
   return '"' + s.replace(/"/g, '""') + '"';
 }
 
-app.get("/api/students.csv", adminLimiter, requireAdmin, (req, res) => {
-  const rows = db.prepare(`SELECT ${LIST_SQL} FROM applications ORDER BY id`).all();
-  const lines = [LIST_COLS.map(c => csvCell(c[1])).join(",")]
-    .concat(rows.map(r => LIST_COLS.map(c => csvCell(r[c[0]])).join(",")));
-  res.setHeader("Content-Type", "text/csv; charset=utf-8");
-  res.setHeader("Content-Disposition", 'attachment; filename="students.csv"');
-  res.send("\uFEFF" + lines.join("\r\n")); // BOM so Excel shows Bangla correctly
+app.get("/api/students.csv", adminLimiter, requireAdmin, async (req, res, next) => {
+  try {
+    const rows = (await pool.query(`SELECT ${LIST_SQL} FROM applications ORDER BY id`)).rows;
+    const lines = [LIST_COLS.map(c => csvCell(c[1])).join(",")]
+      .concat(rows.map(r => LIST_COLS.map(c => csvCell(r[c[0]])).join(",")));
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="students.csv"');
+    res.send("\uFEFF" + lines.join("\r\n")); // BOM so Excel shows Bangla correctly
+  } catch (err) { next(err); }
 });
 
-app.use(express.static(path.join(__dirname, "public")));
+// Admin only: download a student's photo or document.  kind = photo | doc1 | doc2
+app.get("/api/students/:id/files/:kind", adminLimiter, requireAdmin, async (req, res, next) => {
+  const id = /^\d{1,15}$/.test(req.params.id) ? req.params.id : null;
+  if (!id || !["photo", "doc1", "doc2"].includes(req.params.kind)) return res.status(404).json({ error: "Not found." });
+  try {
+    const r = await pool.query("SELECT mime, data FROM application_files WHERE application_id = $1 AND kind = $2", [id, req.params.kind]);
+    if (!r.rows.length) return res.status(404).json({ error: "Not found." });
+    res.setHeader("Content-Type", r.rows[0].mime);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(r.rows[0].data);
+  } catch (err) { next(err); }
+});
+
+// On Vercel, public/ is served by the CDN (express.static is ignored there). Locally we serve it here.
+if (!ON_VERCEL) app.use(express.static(path.join(__dirname, "public")));
 
 app.use((err, req, res, next) => {
   if (err && err.type === "entity.too.large") return res.status(413).json({ error: "Upload is too large." });
@@ -204,13 +256,15 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Server error." });
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`Student portal running at http://localhost:${PORT}`);
-  if (!ADMIN_TOKEN) console.log("ADMIN_TOKEN is not set: admin endpoints are disabled.");
-});
-
-function shutdown() {
-  server.close(() => { db.close(); process.exit(0); });
+if (require.main === module) {
+  const server = app.listen(PORT, () => {
+    console.log(`Student portal running at http://localhost:${PORT}`);
+    if (!pool) console.log("DATABASE_URL is not set: the API will return 503.");
+    if (!ADMIN_TOKEN) console.log("ADMIN_TOKEN is not set: admin endpoints are disabled.");
+  });
+  const shutdown = () => server.close(() => { (pool ? pool.end() : Promise.resolve()).then(() => process.exit(0)); });
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
 }
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+
+module.exports = app;
