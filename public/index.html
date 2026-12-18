@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ভর্তির আবেদন – বাংলাদেশ কারিগরি শিক্ষা বোর্ড, ঢাকা</title>
+<meta name="claude:search" content="Admission application portal for the SSC (Vocational) programme of the Bangladesh Technical Education Board, Dhaka. Fill the form, review it, save to get a registration number, then print the form with a student copy and attached documents. Styled like the paper form with a pink zigzag border.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#e4f3f6;
+  --ink:#1d2a33;
+  --rule:#5c6b73;
+  --pink:#d6527a;
+  --pink-soft:#f6d3de;
+  --blue:#2f7fc1;
+  --red:#c8244b;
+  --body:'Hind Siliguri','Nirmala UI','Vrinda',sans-serif;
+  --head:'Noto Serif Bengali','Nirmala UI',serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--desk:#1b2227}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding:max(16px,env(safe-area-inset-top)) 12px 48px;
+  background:#d9dee1;color:var(--ink);font:400 15px/1.5 var(--body);
+}
+@media (prefers-color-scheme:dark){body{background:#1b2227}}
+
+/* ---------- status banner (screen only) ---------- */
+.banner{max-width:860px;margin:0 auto 14px;padding:12px 16px;border-radius:6px;display:none;font-weight:500}
+.banner.show{display:block}
+.banner.ok{background:#dff3e4;color:#14502a;border:1px solid #8cc9a0}
+.banner.err{background:#fde4e4;color:#7d1620;border:1px solid #e39a9f}
+.banner ul{margin:4px 0 0 18px;padding:0}
+.banner button{margin-top:8px}
+
+/* ---------- the sheet ---------- */
+.sheet{
+  max-width:860px;margin:0 auto;padding:26px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Crect width='22' height='22' fill='%23fdf0f4'/%3E%3Cpath d='M-1 16L11 5l12 11' fill='none' stroke='%23d6527a' stroke-width='3.2'/%3E%3C/svg%3E");
+  box-shadow:0 2px 14px rgba(0,0,0,.25);
+}
+.paper{background:var(--paper);padding:22px 26px 18px;position:relative}
+
+.head{display:grid;grid-template-columns:96px 1fr 96px;gap:12px;align-items:start;text-align:center}
+.seal{width:92px;height:92px;border:1.5px dashed #6a7fa8;border-radius:50%;
+  display:grid;place-items:center;font-size:11px;line-height:1.2;color:#6a7fa8;padding:8px;
+  background:center/cover no-repeat url(logo.png)}
+.seal.has-logo span{display:none}
+.photo{width:92px;height:100px;border:1.5px solid #34424a;display:grid;place-items:center;
+  font-size:10.5px;line-height:1.25;color:#6a7a83;padding:6px;justify-self:end;text-align:center}
+.board{font:700 25px/1.25 var(--head);margin:0;color:#25313a}
+.prog{margin:2px 0 0;font-weight:500;font-size:15px}
+.year input{width:3.2em;text-align:center}
+.pill{display:inline-block;background:var(--red);color:#fff;font:700 19px/1 var(--head);padding:7px 20px 9px;border-radius:9px;margin:6px 0 2px;letter-spacing:.02em}
+.sub{font-weight:600;font-size:15px;margin:2px 0 6px}
+
+.shifts{display:flex;gap:6px;justify-content:flex-end;margin-bottom:4px}
+.shifts label{cursor:pointer;font-size:12px;font-weight:600;color:#fff;padding:3px 9px;border-radius:3px;opacity:.5;transition:opacity .15s}
+.shifts label:nth-child(1){background:var(--pink)}
+.shifts label:nth-child(2){background:var(--blue)}
+.shifts input{position:absolute;opacity:0;pointer-events:none}
+.shifts label:has(input:checked){opacity:1;box-shadow:0 0 0 2px var(--paper),0 0 0 4px #25313a}
+.shifts:not(:has(input:checked)) label{opacity:1}
+.shifts label:has(input:focus-visible){outline:3px solid #000;outline-offset:3px}
+
+/* ---------- field rows ---------- */
+.q{margin:11px 0 0}
+.row{display:flex;gap:14px;align-items:flex-end;margin-top:7px}
+.f{display:flex;align-items:flex-end;gap:6px;flex:1;min-width:0}
+.f.w2{flex:2}.f.w3{flex:3}.f.w1{flex:.7}
+.f>label,.lbl{white-space:nowrap;font-size:14px}
+.f.eng>label,.eng .lbl{font-family:'Segoe UI',Arial,sans-serif;font-weight:600;font-size:13px;color:#2b3f8f}
+.lead{font-weight:600}
+.indent{padding-left:1.7em}
+input[type=text],input[type=date],input[type=tel],input[type=number]{
+  flex:1;min-width:0;border:0;border-bottom:1.5px dotted var(--rule);background:transparent;
+  font:500 15px/1.35 var(--body);color:#0e1a52;padding:1px 3px;border-radius:0;
+}
+input.caps{text-transform:uppercase}
+input:focus{outline:0;border-bottom:1.5px solid var(--pink);background:#f7fcfd}
+input:focus-visible{box-shadow:0 2px 0 var(--pink)}
+.same{font-size:12.5px;margin:4px 0 0 1.7em;color:#41525c}
+.same input{margin-right:6px;accent-color:var(--pink)}
+
+.decl{font-size:13.5px;margin:10px 0 0;text-align:justify}
+.decl label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.decl input{margin-top:6px;accent-color:var(--pink);width:16px;height:16px;flex:none}
+.sign{display:flex;justify-content:space-between;margin-top:46px;font-size:13px}
+.sign div{border-top:1px solid var(--rule);padding-top:3px;min-width:200px;text-align:center}
+.office{margin-top:14px;display:flex;gap:10px;align-items:flex-end;font-size:14px}
+.office .stamp{white-space:nowrap}
+.office .blank{flex:1;border-bottom:1.5px dotted var(--rule);height:1.3em}
+.sign2{display:flex;justify-content:space-between;margin-top:32px;font-size:13px}
+.sign2 div{border-top:1px solid var(--rule);padding-top:3px;min-width:150px;text-align:center}
+
+/* ---------- student copy ---------- */
+.cut{border:0;border-top:1.5px dashed #7b8b93;margin:18px 0 12px}
+.copy .head{grid-template-columns:96px 1fr 96px}
+.copy .board{font-size:22px}
+.copy .pill{background:transparent;color:var(--red);border:1.5px solid var(--red);font-size:16px;padding:4px 18px 6px}
+.copy .seal{width:80px;height:80px}
+.copy .photo{height:88px;width:84px}
+.copy .line{display:flex;gap:8px;align-items:flex-end;margin-top:12px;font-size:14px}
+.copy .fill{flex:1;border-bottom:1.5px dotted var(--rule);min-height:1.4em;padding:0 3px;font-weight:500;color:#0e1a52}
+
+/* ---------- actions ---------- */
+.actions{max-width:860px;margin:18px auto 0;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:600 15px var(--body);padding:11px 22px;border:0;border-radius:6px;cursor:pointer;background:var(--red);color:#fff}
+button.alt{background:#fff;color:var(--ink);border:1.5px solid #8b9aa2}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible{outline:3px solid #000;outline-offset:2px}
+
+/* ---------- phones ---------- */
+@media (max-width:640px){
+  .sheet{padding:12px}
+  .paper{padding:14px 12px}
+  .head{grid-template-columns:64px 1fr 64px;gap:6px}
+  .seal{width:60px;height:60px;font-size:8px;padding:4px}
+  .photo{width:64px;height:76px;font-size:8px;padding:3px}
+  .board{font-size:17px}
+  .pill{font-size:16px}
+  .row{flex-wrap:wrap;gap:8px 12px}
+  .f{flex:1 1 140px}
+  .f.w2,.f.w3{flex:1 1 100%}
+  .sign,.sign2{flex-direction:column;gap:34px;align-items:stretch}
+}
+
+/* ---------- print: A4, form only ---------- */
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff;padding:0;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .banner,.actions,.same{display:none!important}
+  .sheet{box-shadow:none;max-width:none;width:210mm;min-height:297mm;margin:0;padding:9mm}
+  .paper{padding:9px 14px 6px}
+  .head{grid-template-columns:80px 1fr 80px}
+  .seal{width:76px;height:76px}
+  .photo{width:76px;height:84px}
+  .board{font-size:21px}
+  .pill{font-size:16px;padding:5px 16px 7px}
+  .row{margin-top:4px}.q{margin-top:6px}
+  .sign{margin-top:30px}.sign2{margin-top:20px}
+  .cut{margin:10px 0 8px}
+  .shifts label{opacity:.35}
+  .shifts label:has(input:checked){opacity:1}
+  .shifts:not(:has(input:checked)) label{opacity:1}
+  input[type=text],input[type=date],input[type=tel]{border-bottom:1px dotted #333}
+}
+
+/* ---------- stages, banners, uploads ---------- */
+fieldset{border:0;margin:0;padding:0;min-width:0}
+input:disabled{opacity:1;color:#0e1a52;-webkit-text-fill-color:#0e1a52;cursor:default}
+input[type=checkbox]:disabled,input[type=radio]:disabled{opacity:1}
+body:not([data-stage=form]) .only-form{display:none!important}
+body:not([data-stage=review]) .only-review{display:none!important}
+body:not([data-stage=saved]) .only-saved{display:none!important}
+.top{max-width:860px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font:700 18px var(--head);margin:0}
+.steps{display:flex;gap:6px;font-size:13px}
+.steps span{padding:3px 11px;border-radius:99px;background:#fff;border:1.5px solid #b4c0c6;color:#4a5b64}
+.steps span.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.banner.note{background:#fff7dc;color:#5b4710;border:1px solid #e3cf86}
+.banner.err{max-width:860px}
+.banner b{font-weight:600}
+.regline{margin:0;font-weight:600;color:var(--red);min-height:0}
+.regline:empty{display:none}
+.photobox{width:92px;justify-self:end;text-align:center;position:relative}
+.photobox input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0}
+.photobox .photo{cursor:pointer;margin:0 auto;padding:0;overflow:hidden}
+.photobox input:focus-visible+label{outline:3px solid #000;outline-offset:2px}
+.photobox .photo span{padding:4px}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo.has{border-color:#1d2a33}
+.photo.has span{display:none}
+.ph-print{display:none}
+button.link{background:none;border:0;color:#a02446;text-decoration:underline;font:500 12px var(--body);padding:4px 0;cursor:pointer}
+input.bad{border-bottom:2px solid #c8102e!important;background:#fff0f1}
+.docs{max-width:860px;margin:16px auto 0;background:#fff;border-radius:6px;padding:14px 18px}
+.docs h2{font:600 15px var(--body);margin:0 0 2px}
+.docs p{margin:0 0 10px;font-size:13px;color:#4a5b64}
+.docgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.docbox input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.docbox{position:relative;font-size:13px}
+.docbox .doc{display:grid;place-items:center;height:130px;border:1.5px dashed #8b9aa2;border-radius:6px;cursor:pointer;color:#4a5b64;text-align:center;padding:8px;margin-top:4px;overflow:hidden}
+.docbox .doc.has{border-style:solid;padding:0}
+.docbox .doc img{width:100%;height:100%;object-fit:contain}
+.docbox input:focus-visible+label+.doc,.docbox input:focus-visible~.doc{outline:3px solid #000;outline-offset:2px}
+.msgline{color:#a0152e;font-size:12.5px;min-height:1em}
+.attach{max-width:860px;margin:18px auto 0;background:#fff;padding:14px;break-before:page;page-break-before:always}
+.attach h3{font:600 14px var(--body);margin:0 0 8px}
+.attach img{max-width:100%;max-height:250mm;display:block;margin:0 auto}
+.actions{max-width:860px}
+@media (max-width:640px){.docgrid{grid-template-columns:1fr}.photobox{width:64px}}
+@media print{
+  .top,.docs,.photobox .link{display:none!important}
+  .ph-screen{display:none}.ph-print{display:inline}
+  .photo.has .ph-print{display:none}
+  .attach{max-width:none;margin:0;padding:12mm;box-shadow:none}
+}
+
+.dateview{display:none;flex:1;border-bottom:1.5px dotted var(--rule);padding:1px 3px;font-weight:500;color:#0e1a52;min-height:1.4em}
+body:not([data-stage=form]) .dateview{display:block}
+body:not([data-stage=form]) input[type=date]{display:none}
+@media print{
+  body{font-size:11px;line-height:1.35}
+  .sheet{min-height:0;padding:6mm}
+  .paper{padding:6px 12px 4px}
+  .head{gap:8px}
+  .board{font-size:19px}.prog,.sub{font-size:12.5px;margin-top:0;margin-bottom:2px}
+  .pill{margin:2px 0;font-size:15px;padding:4px 14px 6px}
+  .q{margin-top:4px}.row{margin-top:2px;gap:10px}
+  .f>label,.lbl{font-size:12px}
+  input[type=text],input[type=tel],.dateview{font-size:12.5px}
+  .decl{font-size:11px;margin-top:4px}
+  .sign{margin-top:20px;font-size:11px}.sign2{margin-top:14px;font-size:11px}
+  .office{margin-top:8px;font-size:12px}
+  .cut{margin:6px 0 4px}
+  .copy .head{grid-template-columns:70px 1fr 70px}
+  .copy .seal{width:60px;height:60px}.copy .photo{width:66px;height:72px}.photo,.photobox{width:70px}
+  .copy .line{margin-top:6px;font-size:12px}
+  .seal{width:66px;height:66px}.photo{height:76px}
+}
+input.empty~.dateview{color:transparent}
+
+.sealwrap{display:flex;align-items:center;gap:8px}
+.shifts-col{flex-direction:column;justify-content:center;margin:0;gap:5px;position:relative}
+.shifts-col label{white-space:nowrap;text-align:center}
+.copy .head{grid-template-columns:170px 1fr 170px}
+@media (max-width:640px){
+  .copy .head{grid-template-columns:84px 1fr 64px}
+  .sealwrap{flex-direction:column;gap:4px}
+  .shifts-col label{font-size:10px;padding:2px 5px}
+}
+@media print{
+  .copy .head{grid-template-columns:150px 1fr 150px}
+  .sealwrap{gap:6px}
+  .shifts-col label{font-size:10.5px;padding:2px 6px}
+}
+.shifts input{opacity:0!important}
+img[hidden]{display:none!important}
+</style>
+</head>
+<body data-stage="form">
+
+<header class="top">
+  <h1>ভর্তি পোর্টাল</h1>
+  <div class="steps" aria-label="Steps"><span id="st-form" class="on">ফর্ম পূরণ</span><span id="st-review">পর্যালোচনা</span><span id="st-saved">প্রিন্ট</span></div>
+</header>
+
+<div id="banner" class="banner" role="status" aria-live="polite" tabindex="-1"></div>
+
+<form id="app" novalidate autocomplete="off">
+<fieldset id="fs">
+<div class="sheet">
+ <div class="paper">
+
+  <div class="head">
+    <div class="seal" id="seal"><span>প্রতিষ্ঠানের সিল</span></div>
+    <div>
+      <div class="shifts" role="radiogroup" aria-label="শিফট">
+        <label><input type="radio" name="shift" value="first">প্রথম শিফট</label>
+        <label><input type="radio" name="shift" value="second">দ্বিতীয় শিফট</label>
+      </div>
+      <h1 class="board">বাংলাদেশ কারিগরি শিক্ষা বোর্ড, ঢাকা</h1>
+      <p class="prog">এসএসসি (ভোকেশনাল) শিক্ষাক্রম</p>
+      <p class="prog year"><input type="text" name="session_year" id="session_year" inputmode="numeric" maxlength="4" placeholder="2026" aria-label="শিক্ষাবর্ষ"> শিক্ষাবর্ষ</p>
+      <div class="pill">ভর্তির আবেদন</div>
+      <p class="sub">(JSC/ JDC সনদ অনুসারে স্বহস্তে পূরণ করতে হবে)</p>
+      <p class="regline" data-reg></p>
+    </div>
+    <div class="photobox"><input type="file" id="photo-file" accept="image/*" aria-label="Passport photo">
+        <label for="photo-file" class="photo" id="photo-main"><img alt="Passport photo" hidden><span class="ph-screen">ছবি যোগ করতে ক্লিক করুন<br>(পাসপোর্ট সাইজ)</span><span class="ph-print">পাসপোর্ট সাইজের এক কপি ছবি এখানে লাগান</span></label>
+        <button type="button" class="link only-form" id="photo-rm" hidden>ছবি সরান</button></div>
+  </div>
+
+  <div class="q lead">১। প্রার্থীর পূর্ণনাম: বাংলায় (স্পষ্ট অক্ষরে)</div>
+  <div class="row"><div class="f"><input type="text" name="name_bn" required aria-label="প্রার্থীর নাম বাংলায়" autocomplete="name"></div></div>
+  <div class="row"><div class="f eng"><label class="lbl" style="font-family:var(--body);font-weight:400;color:inherit;font-size:14px">ইংরেজীতে (বড় হাতের অক্ষরে)</label><input type="text" class="caps" name="name_en" required aria-label="Applicant name in English"></div></div>
+
+  <div class="q lead">২। পিতার নাম: বাংলায় (স্পষ্ট অক্ষরে)</div>
+  <div class="row">
+    <div class="f w3"><input type="text" name="father_name_bn" required aria-label="পিতার নাম বাংলায়"></div>
+    <div class="f w2"><label>মোবাইল নম্বর:</label><input type="tel" name="father_mobile" inputmode="tel" maxlength="14"></div>
+  </div>
+  <div class="row">
+    <div class="f w3 eng"><label style="font-family:var(--body);font-weight:400;color:inherit;font-size:14px">ইংরেজীতে (বড় হাতের অক্ষরে)</label><input type="text" class="caps" name="father_name_en"></div>
+    <div class="f w2 eng"><label>NID NO:</label><input type="text" name="father_nid" inputmode="numeric" maxlength="17"></div>
+  </div>
+
+  <div class="q lead">৩। মাতার নাম: বাংলায় (স্পষ্ট অক্ষরে)</div>
+  <div class="row">
+    <div class="f w3"><input type="text" name="mother_name_bn" required aria-label="মাতার নাম বাংলায়"></div>
+    <div class="f w2"><label>মোবাইল নম্বর:</label><input type="tel" name="mother_mobile" inputmode="tel" maxlength="14"></div>
+  </div>
+  <div class="row">
+    <div class="f w3 eng"><label style="font-family:var(--body);font-weight:400;color:inherit;font-size:14px">ইংরেজীতে (বড় হাতের অক্ষরে)</label><input type="text" class="caps" name="mother_name_en"></div>
+    <div class="f w2 eng"><label>NID NO:</label><input type="text" name="mother_nid" inputmode="numeric" maxlength="17"></div>
+  </div>
+
+  <div class="q"><span class="lead">৪। অভিভাবকের নাম :</span> (পিতার অবর্তমানে)</div>
+  <div class="row">
+    <div class="f w3"><input type="text" name="guardian_name" aria-label="অভিভাবকের নাম"></div>
+    <div class="f w2"><label>মোবাইল নম্বর:</label><input type="tel" name="guardian_mobile" inputmode="tel" maxlength="14"></div>
+  </div>
+
+  <div class="q lead">৫। বর্তমান ঠিকানা</div>
+  <div class="row">
+    <div class="f w2"><label>গ্রাম/মহল্লা/সড়ক</label><input type="text" name="pr_village_bn"></div>
+    <div class="f"><label>পোস্ট :</label><input type="text" name="pr_post_bn"></div>
+    <div class="f"><label>উপজেলা :</label><input type="text" name="pr_upazila_bn"></div>
+    <div class="f"><label>জেলা :</label><input type="text" name="pr_district_bn"></div>
+  </div>
+  <div class="row eng">
+    <div class="f w2 eng"><label>Village:</label><input type="text" name="pr_village_en"></div>
+    <div class="f eng"><label>Post:</label><input type="text" name="pr_post_en"></div>
+    <div class="f eng"><label>P.S:</label><input type="text" name="pr_ps_en"></div>
+    <div class="f eng"><label>District:</label><input type="text" name="pr_district_en"></div>
+  </div>
+
+  <div class="q lead">৬। স্থায়ী ঠিকানা</div>
+  <div class="same"><label><input type="checkbox" id="same">বর্তমান ঠিকানার মতোই</label></div>
+  <div class="row">
+    <div class="f w2"><label>গ্রাম/মহল্লা/সড়ক</label><input type="text" name="pm_village_bn"></div>
+    <div class="f"><label>পোস্ট :</label><input type="text" name="pm_post_bn"></div>
+    <div class="f"><label>উপজেলা :</label><input type="text" name="pm_upazila_bn"></div>
+    <div class="f"><label>জেলা :</label><input type="text" name="pm_district_bn"></div>
+  </div>
+  <div class="row eng">
+    <div class="f w2 eng"><label>Village:</label><input type="text" name="pm_village_en"></div>
+    <div class="f eng"><label>Post:</label><input type="text" name="pm_post_en"></div>
+    <div class="f eng"><label>P.S:</label><input type="text" name="pm_ps_en"></div>
+    <div class="f eng"><label>District:</label><input type="text" name="pm_district_en"></div>
+  </div>
+
+  <div class="row" style="margin-top:11px">
+    <div class="f"><span class="lead">৭। জন্ম তারিখ :</span><span class="lbl">(সনদপত্র অনুসারে)</span><input type="date" name="dob" required aria-label="জন্ম তারিখ"></div>
+  </div>
+
+  <div class="q"><span class="lead">৮। যে ট্রেডে ভর্তি হতে ইচ্ছুক তাহার নাম</span> (পছন্দের ক্রমানুসারে)</div>
+  <div class="row">
+    <div class="f"><label>১ম</label><input type="text" name="trade1" required></div>
+    <div class="f"><label>২য়</label><input type="text" name="trade2"></div>
+  </div>
+  <div class="row">
+    <div class="f"><label>৩য়</label><input type="text" name="trade3"></div>
+    <div class="f"><label>৪র্থ</label><input type="text" name="trade4"></div>
+  </div>
+
+  <div class="q"><span class="lead">৯। যে স্কুল/ মাদ্রাসা হতে JSC/ JDC পাস করেছে তার নাম ও ঠিকানা :</span></div>
+  <div class="row"><div class="f"><input type="text" name="jsc_school" required aria-label="স্কুল বা মাদ্রাসার নাম ও ঠিকানা"></div></div>
+  <div class="row">
+    <div class="f"><label>বোর্ড :</label><input type="text" name="jsc_board"></div>
+    <div class="f"><label>বোর্ড রোল :</label><input type="text" name="jsc_roll" inputmode="numeric"></div>
+    <div class="f"><label>রেজি: নম্বর :</label><input type="text" name="jsc_reg" inputmode="numeric"></div>
+    <div class="f"><label>পাসের সন :</label><input type="text" name="jsc_year" inputmode="numeric" maxlength="4"></div>
+    <div class="f"><label>জি.পি.এ</label><input type="text" name="jsc_gpa" inputmode="decimal" maxlength="5"></div>
+  </div>
+  
+  <div class="row" style="margin-top:11px">
+    <div class="f w3"><span class="lead">১০। টাকা প্রদানের রশিদ নং:</span><input type="text" name="receipt_no"></div>
+    <div class="f"><label>তারিখ :</label><input type="date" name="receipt_date"></div>
+  </div>
+
+  <div class="q lead">১১। আবেদনকারীর অঙ্গীকারনামা :</div>
+  <div class="decl"><label><input type="checkbox" name="agree"><span>এ মর্মে অঙ্গীকার করছি যে, ভর্তি হবার সুযোগ পেলে আমি অত্র শিক্ষা প্রতিষ্ঠান ও বাংলাদেশ কারিগরি শিক্ষা বোর্ডের যাবতীয় আইনকানুন মেনে চলব এবং কোন অবস্থাতেই অত্র শিক্ষা প্রতিষ্ঠান, বাংলাদেশ কারিগরি শিক্ষা বোর্ড এবং দেশের আইনের পরিপন্থি কোন কাজে লিপ্ত হব না।</span></label></div>
+
+  <div class="sign"><div>পিতা/মাতা/অভিভাবকের স্বাক্ষর ও তারিখ</div><div>আবেদনকারীর স্বাক্ষর ও তারিখ</div></div>
+
+  <div class="office"><span class="lead stamp">১২। অনুমতিপ্রাপ্ত ট্রেডের নাম :</span><span class="blank"></span><span class="stamp">ভর্তির অনুমতি দেওয়া হলো।</span></div>
+  <div class="sign2"><div>একাডেমিক ইনচার্জ</div><div>অধ্যক্ষ</div></div>
+
+  <hr class="cut">
+
+  <div class="copy">
+    <div class="head">
+      <div class="sealwrap">
+        <div class="seal"><span>প্রতিষ্ঠানের সিল</span></div>
+        <div class="shifts shifts-col" role="radiogroup" aria-label="শিফট (শিক্ষার্থী কপি)">
+          <label><input type="radio" name="shift_copy" value="first">প্রথম শিফট</label>
+          <label><input type="radio" name="shift_copy" value="second">দ্বিতীয় শিফট</label>
+        </div>
+      </div>
+      <div>
+        <h2 class="board">বাংলাদেশ কারিগরি শিক্ষা বোর্ড, ঢাকা</h2>
+        <p class="prog">এসএসসি (ভোকেশনাল) শিক্ষাক্রম</p>
+        <p class="prog"><span class="fill-inline" data-mirror="session_year">……</span> শিক্ষাবর্ষ</p>
+        <div class="pill">শিক্ষার্থী কপি</div>
+      </div>
+      <div class="photo" id="photo-copy"><img alt="" hidden><span>পাসপোর্ট সাইজের এক কপি ছবি এখানে লাগান</span></div>
+    </div>
+    <div class="line"><span>১। প্রার্থীর পূর্ণনাম : বাংলায়</span><span class="fill" data-mirror="name_bn"></span></div>
+    <div class="line"><span>২। পিতার নাম : বাংলায়</span><span class="fill" data-mirror="father_name_bn"></span></div>
+    <div class="line"><span>৩। মাতার নাম : বাংলায়</span><span class="fill" data-mirror="mother_name_bn"></span></div>
+    <div class="line"><span>৪। টাকা প্রদানের রশিদ নম্বর</span><span class="fill" data-mirror="receipt_no"></span></div>
+    <div class="line only-saved"><span>রেজিস্ট্রেশন নম্বর</span><span class="fill" data-regno></span></div>
+  </div>
+
+ </div>
+</div>
+
+
+<section class="docs only-form" aria-labelledby="docs-h">
+  <h2 id="docs-h">সংযুক্তি (ঐচ্ছিক) · Attachments (optional)</h2>
+  <p>Add a clear photo or scan of each document (JPG or PNG). They are printed on their own pages after the form.</p>
+  <div class="docgrid">
+    <div class="docbox" data-doc="doc1"><label for="doc1-file">JSC/JDC certificate or marksheet</label>
+      <input type="file" id="doc1-file" accept="image/*"><label for="doc1-file" class="doc"><img alt="" hidden><span>Click to add a photo or scan</span></label>
+      <button type="button" class="link" hidden>Remove</button><div class="msgline" role="alert"></div></div>
+    <div class="docbox" data-doc="doc2"><label for="doc2-file">ID proof (birth certificate, NID or passport)</label>
+      <input type="file" id="doc2-file" accept="image/*"><label for="doc2-file" class="doc"><img alt="" hidden><span>Click to add a photo or scan</span></label>
+      <button type="button" class="link" hidden>Remove</button><div class="msgline" role="alert"></div></div>
+  </div>
+</section>
+</fieldset>
+
+<div id="attach"></div>
+
+<div class="actions only-form"><button type="button" class="alt" id="clear">ফর্ম মুছুন</button><button type="button" id="review">পর্যালোচনা করুন</button></div>
+<div class="actions only-review"><button type="button" class="alt" id="edit">সম্পাদনা করুন</button><button type="button" id="save">সংরক্ষণ করে এগিয়ে যান</button></div>
+<div class="actions only-saved"><button type="button" class="alt" id="new">নতুন ফর্ম</button><button type="button" id="print">ফর্ম প্রিন্ট করুন</button></div>
+</form>
+
+<script>
+(function(){
+  var DRAFT='board-form-draft', RECEIPT='board-form-receipt';
+  var form=document.getElementById('app'), fs=document.getElementById('fs'), banner=document.getElementById('banner');
+  var imgs={photo:'',doc1:'',doc2:''}, receipt=null, stage='form';
+  var DOCS={doc1:'JSC/JDC certificate or marksheet', doc2:'ID proof'};
+  var MOBILE=/^(?:\+?88)?01[3-9]\d{8}$/, NID=/^(\d{10}|\d{13}|\d{17})$/;
+
+  function read(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+  function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+  function drop(k){try{localStorage.removeItem(k);}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function $(s,r){return (r||document).querySelector(s);}
+
+  // Bangla digits -> English digits so the server can check them
+  var BN='০১২৩৪৫৬৭৮৯';
+  function digits(s){return s.replace(/[০-৯]/g,function(c){return BN.indexOf(c);});}
+  var NUMERIC=['father_mobile','mother_mobile','guardian_mobile','father_nid','mother_nid','jsc_roll','jsc_reg','jsc_year','session_year','jsc_gpa'];
+  var STRIP=['father_mobile','mother_mobile','guardian_mobile','father_nid','mother_nid'];
+  function normalize(){
+    NUMERIC.forEach(function(n){var el=form.elements[n]; if(!el)return; var s=digits(el.value).trim(); if(STRIP.indexOf(n)>-1)s=s.replace(/[\s-]/g,''); el.value=s;});
+    var en=form.elements.name_en; en.value=en.value.toUpperCase();
+  }
+
+  function collect(){
+    var v={};
+    Array.prototype.forEach.call(form.elements,function(el){
+      if(!el.name||el.name==='shift_copy'||el.type==='file'||el.type==='button')return;
+      if(el.type==='radio'){ if(el.checked)v[el.name]=el.value; else if(!(el.name in v))v[el.name]=''; return; }
+      if(el.type==='checkbox'){ v[el.name]=el.checked; return; }
+      v[el.name]=el.value.trim();
+    });
+    return v;
+  }
+  function fill(v){
+    Array.prototype.forEach.call(form.elements,function(el){
+      if(!el.name||el.type==='file'||el.type==='button'||!(el.name in v))return;
+      if(el.type==='radio')el.checked=(el.value===v[el.name]);
+      else if(el.type==='checkbox')el.checked=!!v[el.name];
+      else el.value=v[el.name];
+    });
+  }
+
+  function validate(v){
+    var e={};
+    [['name_bn','Enter the applicant\'s name in Bangla.'],['name_en','Enter the applicant\'s name in English.'],
+     ['father_name_bn','Enter the father\'s name in Bangla.'],['mother_name_bn','Enter the mother\'s name in Bangla.'],
+     ['dob','Enter the date of birth.'],['trade1','Enter the first choice of trade.'],
+     ['jsc_school','Enter the JSC/JDC school name and address.']].forEach(function(p){ if(!v[p[0]])e[p[0]]=p[1]; });
+    if(v.dob&&!e.dob&&v.dob>new Date().toISOString().slice(0,10))e.dob='Enter a valid date of birth.';
+    ['father_mobile','mother_mobile','guardian_mobile'].forEach(function(k){ if(v[k]&&!MOBILE.test(v[k]))e[k]='Enter an 11-digit mobile number, like 01712345678.'; });
+    if(!v.father_mobile&&!v.mother_mobile&&!v.guardian_mobile&&!e.father_mobile)e.father_mobile='Enter at least one mobile number (father, mother or guardian).';
+    ['father_nid','mother_nid'].forEach(function(k){ if(v[k]&&!NID.test(v[k]))e[k]='NID must be 10, 13 or 17 digits.'; });
+    if(v.session_year&&!/^\d{4}$/.test(v.session_year))e.session_year='Enter a 4-digit year.';
+    if(v.jsc_year&&!/^\d{4}$/.test(v.jsc_year))e.jsc_year='Enter a 4-digit year.';
+    if(!v.agree)e.agree='Confirm the declaration (item 11) to continue.';
+    return e;
+  }
+  function clearBad(){ form.querySelectorAll('.bad').forEach(function(x){x.classList.remove('bad');x.removeAttribute('aria-invalid');}); }
+  function showErrors(e){
+    clearBad();
+    var first=null, items=[];
+    Object.keys(e).forEach(function(k){
+      items.push('<li>'+esc(e[k])+'</li>');
+      var el=form.elements[k];
+      if(el&&el.nodeType===1){ el.classList.add('bad'); el.setAttribute('aria-invalid','true'); if(!first)first=el; }
+      if(DOCS[k]){ var m=$('[data-doc='+k+'] .msgline'); if(m)m.textContent=e[k]; }
+    });
+    setBanner('err','<b>ফর্মটি সম্পূর্ণ নয় · Please fix the following:</b><ul>'+items.join('')+'</ul>');
+    if(first)first.focus();
+  }
+  function setBanner(kind,html){
+    banner.className=kind?'banner show '+kind:'banner'; banner.innerHTML=html||'';
+  }
+
+  // ----- images -----
+  function resize(file,W,H,max,q1,q2){
+    return new Promise(function(res,rej){
+      var url=URL.createObjectURL(file), img=new Image();
+      img.onload=function(){
+        var c=document.createElement('canvas'), x;
+        if(H){ c.width=W; c.height=H; x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+          var s=Math.max(W/img.width,H/img.height), w=img.width*s, h=img.height*s; x.drawImage(img,(W-w)/2,(H-h)/2,w,h); }
+        else { var k=Math.min(1,max/Math.max(img.width,img.height)); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+          x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); }
+        URL.revokeObjectURL(url);
+        var out=c.toDataURL('image/jpeg',q1); if(q2&&out.length>1400000)out=c.toDataURL('image/jpeg',q2); res(out);
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('bad'));};
+      img.src=url;
+    });
+  }
+  function renderImages(){
+    ['photo-main','photo-copy'].forEach(function(id){
+      var box=document.getElementById(id), im=$('img',box);
+      box.classList.toggle('has',!!imgs.photo); im.hidden=!imgs.photo; if(imgs.photo)im.src=imgs.photo; else im.removeAttribute('src');
+    });
+    document.getElementById('photo-rm').hidden=!imgs.photo;
+    ['doc1','doc2'].forEach(function(k){
+      var box=$('[data-doc='+k+']'), d=$('.doc',box), im=$('img',d);
+      d.classList.toggle('has',!!imgs[k]); im.hidden=!imgs[k]; $('span',d).hidden=!!imgs[k];
+      if(imgs[k]){im.src=imgs[k];im.alt=DOCS[k]+' preview';} else im.removeAttribute('src');
+      $('button',box).hidden=!imgs[k];
+    });
+    var a=document.getElementById('attach'), html='', n=0;
+    if(stage!=='form'){ ['doc1','doc2'].forEach(function(k){ if(imgs[k]){ n++; html+='<div class="attach"><h3>Attachment '+n+': '+esc(DOCS[k])+'</h3><img src="'+imgs[k]+'" alt="'+esc(DOCS[k])+'"></div>'; } }); }
+    a.innerHTML=html;
+  }
+  function pickImage(input,key,photo){
+    input.addEventListener('change',function(){
+      var f=input.files[0]; input.value=''; if(!f)return;
+      var msg=photo?null:$('[data-doc='+key+'] .msgline');
+      if(!/^image\//.test(f.type)){ if(msg)msg.textContent='Choose an image file (JPG or PNG). For a PDF, take a photo or screenshot of it.'; else setBanner('err','Choose an image file (JPG or PNG) for the photo.'); return; }
+      (photo?resize(f,300,375,0,0.85):resize(f,0,0,1600,0.75,0.5)).then(function(d){ imgs[key]=d; if(msg)msg.textContent=''; renderImages(); saveDraft(); })
+        .catch(function(){ if(msg)msg.textContent='Could not read that image. Try another one.'; else setBanner('err','Could not read that image. Try another one.'); });
+    });
+  }
+  pickImage(document.getElementById('photo-file'),'photo',true);
+  pickImage(document.getElementById('doc1-file'),'doc1',false);
+  pickImage(document.getElementById('doc2-file'),'doc2',false);
+  document.getElementById('photo-rm').addEventListener('click',function(){imgs.photo='';renderImages();saveDraft();});
+  document.querySelectorAll('.docbox button').forEach(function(b){ b.addEventListener('click',function(){ imgs[b.parentNode.dataset.doc]=''; renderImages(); saveDraft(); }); });
+
+  // dd/mm/yyyy view of date fields (browsers may show mm/dd/yyyy)
+  var dateViews=[];
+  form.querySelectorAll('input[type=date]').forEach(function(inp){
+    var sp=document.createElement('span'); sp.className='dateview'; sp.setAttribute('aria-hidden','true');
+    inp.parentNode.insertBefore(sp,inp.nextSibling); dateViews.push([inp,sp]);
+  });
+  function updDates(){ dateViews.forEach(function(p){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(p[0].value); p[1].textContent=m?m[3]+'/'+m[2]+'/'+m[1]:''; }); }
+
+  // ----- mirror, steps, stage -----
+  function fmt(d){return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}
+  function mirror(){
+    updDates();
+    var sv=form.elements.shift.value;
+    Array.prototype.forEach.call(form.elements.shift_copy,function(r){ r.checked=(r.value===sv); });
+    document.querySelectorAll('[data-mirror]').forEach(function(el){ var s=form.elements[el.dataset.mirror]; if(s)el.textContent=s.value||(el.className==='fill-inline'?'……':''); });
+    var line=receipt?'রেজিস্ট্রেশন নং: '+receipt.reference+'  ·  তারিখ: '+fmt(receipt.createdAt):'';
+    document.querySelectorAll('[data-reg]').forEach(function(el){el.textContent=line;});
+    document.querySelectorAll('[data-regno]').forEach(function(el){el.textContent=receipt?receipt.reference:'';});
+  }
+  function setStage(s){
+    stage=s; document.body.dataset.stage=s; fs.disabled=(s!=='form');
+    document.getElementById('st-form').className=s==='form'?'on':'';
+    document.getElementById('st-review').className=s==='review'?'on':'';
+    document.getElementById('st-saved').className=s==='saved'?'on':'';
+    renderImages(); mirror(); window.scrollTo(0,0);
+  }
+
+  // ----- draft -----
+  var t=null;
+  function saveDraft(){
+    if(stage!=='form')return;
+    clearTimeout(t); t=setTimeout(function(){
+      var d={v:collect(),imgs:imgs};
+      if(!write(DRAFT,d)){ d.imgs={photo:imgs.photo,doc1:'',doc2:''}; write(DRAFT,d); }
+    },300);
+  }
+  form.addEventListener('input',function(e){ if(e.target.classList.contains('bad')){e.target.classList.remove('bad');e.target.removeAttribute('aria-invalid');} mirror(); saveDraft(); });
+  form.addEventListener('change',function(e){
+    if(e.target.name==='shift_copy'){ Array.prototype.forEach.call(form.elements.shift,function(r){ r.checked=(r.value===e.target.value); }); }
+    if(NUMERIC.indexOf(e.target.name)>-1||e.target.name==='name_en')normalize(); mirror(); saveDraft(); });
+
+  var same=document.getElementById('same');
+  var PARTS=['village_bn','post_bn','upazila_bn','district_bn','village_en','post_en','ps_en','district_en'];
+  function copyAddr(){ PARTS.forEach(function(k){ var to=form.elements['pm_'+k]; to.value=form.elements['pr_'+k].value; }); }
+  function lockAddr(on){ PARTS.forEach(function(k){ form.elements['pm_'+k].readOnly=on; }); }
+  same.addEventListener('change',function(){ if(same.checked){copyAddr();lockAddr(true);} else lockAddr(false); mirror(); saveDraft(); });
+  form.addEventListener('input',function(e){ if(same.checked&&/^pr_/.test(e.target.name||'')) form.elements['pm_'+e.target.name.slice(3)].value=e.target.value; });
+
+  // ----- actions -----
+  function blank(){
+    drop(DRAFT); drop(RECEIPT); form.reset(); same.checked=false; lockAddr(false);
+    imgs={photo:'',doc1:'',doc2:''}; receipt=null; clearBad(); setBanner('',''); setStage('form');
+  }
+  document.getElementById('clear').addEventListener('click',function(){ if(confirm('সব তথ্য মুছে ফেলবেন? Clear all answers?'))blank(); });
+  document.getElementById('new').addEventListener('click',function(){ if(confirm('নতুন ফর্ম শুরু করবেন? Start a new form?'))blank(); });
+  document.getElementById('edit').addEventListener('click',function(){ setBanner('',''); setStage('form'); });
+  document.getElementById('print').addEventListener('click',function(){ window.print(); });
+  document.getElementById('review').addEventListener('click',function(){
+    normalize(); var v=collect(), e=validate(v);
+    if(Object.keys(e).length){ showErrors(e); return; }
+    clearBad(); setBanner('note','তথ্যগুলো ভালো করে দেখুন। Check your details. Nothing is saved until you press “সংরক্ষণ করে এগিয়ে যান” (Save and continue).');
+    setStage('review');
+  });
+  var saveBtn=document.getElementById('save');
+  saveBtn.addEventListener('click',function(){
+    var v=collect(); saveBtn.disabled=true; saveBtn.textContent='সংরক্ষণ হচ্ছে…';
+    fetch('/api/students',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({},v,imgs))})
+      .then(function(r){return r.json().catch(function(){return {};}).then(function(d){return {s:r.status,d:d};});})
+      .then(function(r){
+        if(r.s===201){
+          receipt={reference:r.d.reference,createdAt:r.d.createdAt};
+          write(RECEIPT,{v:v,imgs:imgs,reference:receipt.reference,createdAt:receipt.createdAt}); drop(DRAFT);
+          setBanner('ok','আপনার তথ্য সংরক্ষণ করা হয়েছে। Your details are saved. Registration number: <b>'+esc(receipt.reference)+'</b>. Print the form, sign it and hand it in.');
+          setStage('saved');
+        } else if(r.d.errors){ setStage('form'); showErrors(r.d.errors); }
+        else setBanner('err','We could not save your form. Try again in a moment.');
+      })
+      .catch(function(){ setBanner('err','সার্ভারে সংযোগ করা যায়নি। Cannot reach the server. Check that it is running and this page is open at http://localhost:3000, then try again.'); })
+      .then(function(){ saveBtn.disabled=false; saveBtn.textContent='সংরক্ষণ করে এগিয়ে যান'; });
+  });
+  form.addEventListener('submit',function(e){e.preventDefault();});
+
+  // ----- seal: use logo.png if present -----
+  var lg=new Image();
+  lg.onload=function(){document.querySelectorAll('.seal').forEach(function(s){s.classList.add('has-logo');s.style.border='0';});};
+  lg.onerror=function(){document.querySelectorAll('.seal').forEach(function(s){s.style.backgroundImage='none';});};
+  lg.src='logo.png';
+
+  // ----- start -----
+  var saved=read(RECEIPT), draft=read(DRAFT);
+  if(saved&&saved.reference){
+    fill(saved.v); imgs=Object.assign({photo:'',doc1:'',doc2:''},saved.imgs||{}); receipt={reference:saved.reference,createdAt:saved.createdAt};
+    setBanner('ok','আপনার তথ্য সংরক্ষণ করা হয়েছে। Your details are saved. Registration number: <b>'+esc(receipt.reference)+'</b>. Print the form, sign it and hand it in.');
+    setStage('saved'); window.scrollTo(0,0);
+  } else {
+    if(draft&&draft.v){ fill(draft.v); imgs=Object.assign({photo:'',doc1:'',doc2:''},draft.imgs||{}); same.checked=false; }
+    setStage('form'); window.scrollTo(0,0);
+  }
+})();
+</script>
+</body>
+</html>

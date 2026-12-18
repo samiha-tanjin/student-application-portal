@@ -1,0 +1,16 @@
+{
+  "name": "student-portal",
+  "version": "1.0.0",
+  "description": "Student registration form with SQLite storage and print view",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0"
+  }
+}
